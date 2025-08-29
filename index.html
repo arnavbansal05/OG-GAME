@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teen Patti Pot Tracker</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at center, #0b3d0b, #062f06);
+      color: #fff;
+      text-align: center;
+    }
+    header {
+      padding: 15px;
+      background: #111;
+      font-size: 22px;
+      font-weight: bold;
+      color: gold;
+      border-bottom: 2px solid #444;
+      letter-spacing: 1px;
+    }
+    .pot {
+      font-size: 30px;
+      font-weight: bold;
+      color: gold;
+      margin: 15px 0;
+      text-shadow: 1px 1px 5px black;
+    }
+    .players {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+    .player {
+      background: #222;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 12px;
+      width: 200px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    .player h3 {
+      margin: 5px 0;
+      font-size: 18px;
+      color: #00ff90;
+    }
+    .coins {
+      margin: 5px 0;
+      color: #ffd700;
+      font-weight: bold;
+    }
+    .chip-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .chip {
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+    }
+    .chip.red { background: crimson; }
+    .chip.blue { background: royalblue; }
+    .chip.green { background: seagreen; }
+    .chip.gold { background: goldenrod; color: #000; }
+    .controls {
+      margin: 20px 0;
+    }
+    select, input {
+      padding: 6px;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+    }
+    button {
+      margin: 8px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: goldenrod;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .history {
+      margin-top: 20px;
+      background: #111;
+      border: 1px solid #444;
+      border-radius: 10px;
+      padding: 12px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+      font-size: 14px;
+    }
+    .history h4 { margin-top: 0; color: #00ff90; }
+    .entry { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <header>🎴 Teen Patti Pot Tracker 🎴</header>
+
+  <div class="controls">
+    <input id="playerName" placeholder="Player name" />
+    <input id="playerCoins" type="number" value="1000" />
+    <button onclick="addPlayer()">Add Player</button>
+  </div>
+
+  <div class="pot">Pot: <span id="pot">0</span></div>
+
+  <div class="players" id="players"></div>
+
+  <div class="controls">
+    <label>Winner: 
+      <select id="winnerSelect"></select>
+    </label>
+    <button onclick="declareWinner()">Declare Winner</button>
+    <button onclick="resetGame()">Reset Game</button>
+  </div>
+
+  <div class="history">
+    <h4>Game History</h4>
+    <div id="historyLog"></div>
+  </div>
+
+  <script>
+    let players = [];
+    let pot = 0;
+    let history = [];
+
+    function addPlayer() {
+      const name = document.getElementById("playerName").value.trim();
+      const coins = parseInt(document.getElementById("playerCoins").value);
+      if (!name || isNaN(coins)) return alert("Enter valid details");
+      players.push({ name, coins });
+      updateUI();
+      document.getElementById("playerName").value = "";
+    }
+
+    function bet(name, amount) {
+      const player = players.find(p => p.name === name);
+      if (player && player.coins >= amount) {
+        player.coins -= amount;
+        pot += amount;
+        addHistory(`${name} bet ${amount}`);
+        updateUI();
+      } else {
+        alert("Not enough coins!");
+      }
+    }
+
+    function declareWinner() {
+      const winnerName = document.getElementById("winnerSelect").value;
+      if (!winnerName) return alert("Select a winner");
+      const winner = players.find(p => p.name === winnerName);
+      winner.coins += pot;
+      addHistory(`${winnerName} won pot of ${pot}`);
+      pot = 0;
+      updateUI();
+    }
+
+    function resetGame() {
+      if (!confirm("Reset everything?")) return;
+      players = [];
+      pot = 0;
+      history = [];
+      updateUI();
+    }
+
+    function addHistory(msg) {
+      history.unshift(msg);
+      const log = document.getElementById("historyLog");
+      log.innerHTML = history.map(h => `<div class="entry">• ${h}</div>`).join("");
+    }
+
+    function updateUI() {
+      document.getElementById("pot").innerText = pot;
+      const playersDiv = document.getElementById("players");
+      const winnerSelect = document.getElementById("winnerSelect");
+      playersDiv.innerHTML = "";
+      winnerSelect.innerHTML = "";
+
+      players.forEach(player => {
+        const div = document.createElement("div");
+        div.className = "player";
+        div.innerHTML = `
+          <h3>${player.name}</h3>
+          <div class="coins">Coins: ${player.coins}</div>
+          <div class="chip-buttons">
+            <button class="chip red" onclick="bet('${player.name}', 1)">1</button>
+            <button class="chip blue" onclick="bet('${player.name}', 2)">2</button>
+            <button class="chip green" onclick="bet('${player.name}', 3)">3</button>
+            <button class="chip gold" onclick="bet('${player.name}', 4)">4</button>
+          </div>
+        `;
+        playersDiv.appendChild(div);
+
+        const opt = document.createElement("option");
+        opt.value = player.name;
+        opt.innerText = player.name;
+        winnerSelect.appendChild(opt);
+      });
+    }
+  </script>
+</body>
+</html>
